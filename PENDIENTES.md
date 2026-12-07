@@ -3,9 +3,9 @@
 Todo lo que dice **PENDIENTE** / **PENDING** en el sitio es provisional. Busca esas palabras en `src/` para encontrarlo.
 
 ## Datos de la empresa — `src/config/site.ts`
-- [ ] RUC
-- [ ] Correo de ventas
-- [ ] Número de WhatsApp (formato `51XXXXXXXXX`) y cómo se muestra
+- [x] RUC
+- [x] Correo de ventas
+- [x] Número de WhatsApp
 - [ ] Ciudad y dirección (si se muestra)
 - [ ] URL de agenda (Microsoft Bookings / Google Calendar / Calendly)
 - [ ] URL de LinkedIn
@@ -36,7 +36,7 @@ Todo lo que dice **PENDIENTE** / **PENDING** en el sitio es provisional. Busca e
       Los casos de ejemplo llevan `noindex` y la etiqueta "Caso de ejemplo".
 
 ## Legal — `src/content/legal/`
-- [ ] Revisión por abogado (Ley 29733), RUC y domicilio
+- [ ] Revisión por abogado (Ley 29733) y domicilio
 
 ## Traducción al inglés
 - [ ] Revisar todos los textos en inglés

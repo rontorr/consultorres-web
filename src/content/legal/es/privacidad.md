@@ -8,7 +8,7 @@ updated: 2026-12-06
 
 ## 1. Responsable del tratamiento
 
-Consultorres S.A.C. (en adelante, "Consultorres"), con RUC PENDIENTE y domicilio en PENDIENTE, es responsable del tratamiento de los datos personales recogidos a través de este sitio web.
+Consultorres S.A.C. (en adelante, "Consultorres"), con RUC 20547130619 y domicilio en PENDIENTE, es responsable del tratamiento de los datos personales recogidos a través de este sitio web.
 
 ## 2. Datos que recogemos
 

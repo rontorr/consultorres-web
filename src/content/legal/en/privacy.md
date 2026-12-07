@@ -8,7 +8,7 @@ updated: 2026-12-06
 
 ## 1. Data controller
 
-Consultorres S.A.C. ("Consultorres"), Tax ID PENDING, address PENDING, is responsible for the personal data collected through this website.
+Consultorres S.A.C. ("Consultorres"), Tax ID (RUC) 20547130619, address PENDING, is responsible for the personal data collected through this website.
 
 ## 2. Data we collect
 

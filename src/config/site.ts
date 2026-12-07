@@ -9,16 +9,14 @@ export const site = {
   url: 'https://www.consultorres.com',
   tagline: 'Business Technology Solutions',
 
-  // PENDIENTE: RUC real
-  ruc: '20XXXXXXXXX',
+  ruc: '20547130619',
 
-  // PENDIENTE: correo de ventas real
   email: 'ventas@consultorres.com',
 
-  // PENDIENTE: número real en formato internacional, solo dígitos (51 = Perú)
-  whatsapp: '51900000000',
+  // Formato internacional, solo dígitos (51 = Perú)
+  whatsapp: '51999659796',
   // Cómo se muestra el número en pantalla
-  phoneDisplay: '+51 900 000 000',
+  phoneDisplay: '+51 999 659 796',
 
   // PENDIENTE: confirmar ciudad / dirección a mostrar
   city: 'Lima, Perú',
