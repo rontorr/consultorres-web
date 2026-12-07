@@ -26,7 +26,7 @@ const label = 'block text-sm font-medium text-slate-700';
 
   <section class="container-x grid gap-10 pb-24 lg:grid-cols-[1.4fr_1fr]">
     <!-- Formulario -->
-    <form id="contact-form" action="/api/contact" method="post" class="card p-6 sm:p-8" data-sending={f.sending} data-success={f.success} data-error={f.error}>
+    <form id="contact-form" action="/api/contact" method="post" class="card p-6 sm:p-8" data-sending={f.sending} data-success={f.success} data-error={f.error} data-verify={f.verify}>
       <input type="hidden" name="lang" value={lang} />
       <!-- Campo trampa para bots: los humanos no lo ven -->
       <div class="hidden" aria-hidden="true">
@@ -112,6 +112,12 @@ const label = 'block text-sm font-medium text-slate-700';
     if (form && status) {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const token = (form.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null)?.value;
+        if (!token) {
+          status.className = 'text-sm font-medium text-amber-700';
+          status.textContent = form.dataset.verify ?? '';
+          return;
+        }
         const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
         button.disabled = true;
         status.className = 'text-sm text-slate-500';

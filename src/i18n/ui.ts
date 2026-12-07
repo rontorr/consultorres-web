@@ -192,6 +192,7 @@ const es = {
       sending: 'Enviando…',
       success: '¡Gracias! Recibimos tu mensaje y te responderemos pronto.',
       error: 'No pudimos enviar el mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.',
+      verify: 'Completa la verificación de seguridad antes de enviar.',
     },
   },
   notFound: {
@@ -387,6 +388,7 @@ const en: UI = {
       sending: 'Sending…',
       success: 'Thank you! We received your message and will get back to you soon.',
       error: 'We could not send your message. Please try again or message us on WhatsApp.',
+      verify: 'Please complete the security check before sending.',
     },
   },
   notFound: {
