@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { entrySlug, formatDate, path, type Lang } from '../i18n';
+
+interface Props { entry: CollectionEntry<'blog'>; lang: Lang }
+const { entry, lang } = Astro.props;
+const d = entry.data;
+---
+
+<article class="card group relative flex flex-col transition hover:-translate-y-0.5 hover:shadow-md">
+  <div class="flex flex-wrap gap-2 text-xs text-slate-500">
+    <time datetime={d.date.toISOString()}>{formatDate(d.date, lang)}</time>
+    {d.tags.slice(0, 2).map((tag) => <span>· {tag}</span>)}
+  </div>
+  <h3 class="mt-3 text-lg font-semibold group-hover:text-brand-700">
+    <a href={path('blog', lang, entrySlug(entry.id))} class="after:absolute after:inset-0">{d.title}</a>
+  </h3>
+  <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-600">{d.description}</p>
+</article>

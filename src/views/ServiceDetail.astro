@@ -1,0 +1,161 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
+import { whatsappLink } from '../config/site';
+import { entrySlug, path, t, type Lang } from '../i18n';
+
+interface Props { entry: CollectionEntry<'services'>; lang: Lang }
+const { entry, lang } = Astro.props;
+const s = t(lang);
+const sd = s.serviceDetail;
+const d = entry.data;
+const slug = entrySlug(entry.id);
+const other = lang === 'es' ? 'en' : 'es';
+const { Content } = await render(entry);
+
+// Las preguntas marcadas como PENDIENTE no se publican en los datos estructurados.
+const publicFaqs = d.faqs.filter((f) => !/PENDI/.test(f.a));
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: d.title,
+    description: d.description,
+    provider: { '@type': 'Organization', name: 'Consultorres S.A.C.' },
+    areaServed: 'PE',
+  },
+  ...(publicFaqs.length
+    ? [{
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: publicFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      }]
+    : []),
+];
+const msg = lang === 'es' ? `Hola, quisiera información sobre ${d.title}.` : `Hi, I would like information about ${d.title}.`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={d.metaTitle}
+  description={d.description}
+  altPath={path('services', other, slug)}
+  active={slug === 'torrdesk-vdi' ? 'vdi' : 'glpi'}
+  jsonLd={jsonLd}
+>
+  <!-- Hero -->
+  <section class="relative overflow-hidden bg-brand-950">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_10%,rgba(14,165,233,0.25),transparent_45%)]" aria-hidden="true"></div>
+    <div class="container-x relative py-16 sm:py-24">
+      <a href={path('services', lang)} class="text-sm text-brand-300 hover:text-white">← {s.nav.services}</a>
+      <p class="mt-6 text-sm font-semibold tracking-wider text-accent-400 uppercase">{d.eyebrow}</p>
+      <h1 class="mt-4 max-w-3xl text-4xl leading-tight font-bold text-white sm:text-5xl">{d.headline}</h1>
+      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-brand-100">{d.lead}</p>
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href={path('contact', lang)} class="btn-light"><Icon name="calendar" class="size-4" />{s.cta.demo}</a>
+        <a href={whatsappLink(msg)} target="_blank" rel="noopener" class="btn-ghost-light"><WhatsAppIcon class="size-4" />WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problema + intro -->
+  <section class="container-x grid gap-12 py-16 sm:py-20 lg:grid-cols-2">
+    <div class="prose prose-slate prose-headings:text-brand-950 prose-a:text-brand-700 max-w-none">
+      <Content />
+    </div>
+    {
+      d.problems.length > 0 && (
+        <div class="rounded-2xl bg-slate-50 p-8 ring-1 ring-slate-200">
+          <h2 class="text-lg font-semibold">{sd.problemsTitle}</h2>
+          <ul class="mt-5 space-y-4">
+            {d.problems.map((pr) => (
+              <li class="flex gap-3 text-slate-600">
+                <Icon name="alert" class="mt-0.5 size-5 shrink-0 text-amber-500" />
+                {pr}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </section>
+
+  <!-- Beneficios -->
+  <section class="bg-slate-50">
+    <div class="container-x py-16 sm:py-20">
+      <h2 class="text-3xl font-bold">{sd.benefitsTitle}</h2>
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {d.benefits.map((b) => (
+          <div class="card">
+            <span class="flex size-11 items-center justify-center rounded-xl bg-brand-900 text-white">
+              <Icon name={b.icon as any} class="size-5" />
+            </span>
+            <h3 class="mt-5 text-lg font-semibold">{b.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">{b.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Cómo funciona -->
+  {
+    d.steps.length > 0 && (
+      <section class="container-x py-16 sm:py-20">
+        <h2 class="text-3xl font-bold">{sd.howTitle}</h2>
+        <ol class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {d.steps.map((st, i) => (
+            <li class="border-t-2 border-brand-900 pt-5">
+              <span class="text-sm font-bold text-accent-600">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="mt-1 text-lg font-semibold">{st.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-slate-600">{st.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  <!-- Compatibilidad -->
+  {
+    d.compat.length > 0 && (
+      <section class="container-x pb-16 sm:pb-20">
+        <div class="rounded-2xl border border-slate-200 p-8">
+          <h2 class="text-lg font-semibold">{sd.compatTitle}</h2>
+          <ul class="mt-5 flex flex-wrap gap-2">
+            {d.compat.map((c) => (
+              <li class="rounded-full bg-brand-50 px-4 py-2 text-sm font-medium text-brand-800">{c}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- FAQ -->
+  {
+    d.faqs.length > 0 && (
+      <section class="bg-slate-50">
+        <div class="container-x max-w-3xl py-16 sm:py-20">
+          <h2 class="text-3xl font-bold">{sd.faqTitle}</h2>
+          <div class="mt-8 divide-y divide-slate-200 rounded-2xl bg-white ring-1 ring-slate-200">
+            {d.faqs.map((f) => (
+              <details class="group p-6">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-brand-950 [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <Icon name="chevronDown" class="size-5 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <p class="mt-3 leading-relaxed text-slate-600">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand lang={lang} title={sd.ctaTitle} text={sd.ctaText} primaryLabel={s.cta.demo} />
+</BaseLayout>

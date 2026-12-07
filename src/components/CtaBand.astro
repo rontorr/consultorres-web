@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { whatsappLink } from '../config/site';
+import { path, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  text?: string;
+  primaryLabel?: string;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const title = Astro.props.title ?? (lang === 'es' ? '¿Tienes una decisión de TI importante por delante?' : 'Facing an important IT decision?');
+const text =
+  Astro.props.text ??
+  (lang === 'es'
+    ? 'Conversemos 30 minutos sobre tu situación. Sin costo y sin compromiso.'
+    : 'Let’s talk for 30 minutes about your situation. No cost, no commitment.');
+---
+
+<section class="container-x py-16 sm:py-20">
+  <div class="relative overflow-hidden rounded-3xl bg-brand-900 px-6 py-12 sm:px-12 sm:py-14">
+    <div class="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-accent-500/20 blur-3xl" aria-hidden="true"></div>
+    <div class="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <div class="max-w-2xl">
+        <h2 class="text-2xl font-bold text-white sm:text-3xl">{title}</h2>
+        <p class="mt-3 text-brand-100">{text}</p>
+      </div>
+      <div class="flex shrink-0 flex-col gap-3 sm:flex-row">
+        <a href={path('contact', lang)} class="btn-light">
+          <Icon name="calendar" class="size-4" />{Astro.props.primaryLabel ?? s.cta.primary}
+        </a>
+        <a href={whatsappLink(s.cta.whatsappMessage)} target="_blank" rel="noopener" class="btn-ghost-light">
+          <WhatsAppIcon class="size-4" />WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

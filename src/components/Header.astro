@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import Icon from './Icon.astro';
+import { path, t, type Lang, type RouteKey } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  altPath: string;
+  active?: RouteKey;
+}
+
+const { lang, altPath, active } = Astro.props;
+const s = t(lang);
+
+const serviceLinks = [
+  { href: path('services', lang), label: s.nav.consulting, icon: 'compass' as const },
+  { href: path('vdi', lang), label: s.nav.vdi, icon: 'monitor' as const },
+  { href: path('glpi', lang), label: s.nav.glpi, icon: 'lifebuoy' as const },
+];
+const links: { key: RouteKey; label: string }[] = [
+  { key: 'cases', label: s.nav.cases },
+  { key: 'blog', label: s.nav.blog },
+  { key: 'about', label: s.nav.about },
+];
+const servicesActive = active === 'services' || active === 'vdi' || active === 'glpi';
+const linkCls = (on: boolean) =>
+  `rounded-md px-3 py-2 text-sm font-medium transition-colors ${on ? 'text-brand-900' : 'text-slate-600 hover:text-brand-900'}`;
+---
+
+<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+  <div class="container-x flex h-16 items-center justify-between gap-6 lg:h-18">
+    <a href={path('home', lang)} class="shrink-0" aria-label="Consultorres">
+      <Image src={logo} alt="Consultorres – Business Technology Solutions" class="h-9 w-auto lg:h-10" loading="eager" widths={[180, 360]} sizes="180px" />
+    </a>
+
+    <!-- Escritorio -->
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="Principal">
+      <div class="group relative">
+        <a href={path('services', lang)} class={`${linkCls(servicesActive)} inline-flex items-center gap-1`} aria-haspopup="true">
+          {s.nav.services}
+          <Icon name="chevronDown" class="size-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
+        </a>
+        <div class="invisible absolute top-full left-0 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+          <ul class="w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+            {
+              serviceLinks.map((l) => (
+                <li>
+                  <a href={l.href} class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-900">
+                    <Icon name={l.icon} class="size-5 text-brand-500" />
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+      {links.map((l) => <a href={path(l.key, lang)} class={linkCls(active === l.key)}>{l.label}</a>)}
+    </nav>
+
+    <div class="hidden items-center gap-3 lg:flex">
+      <a href={altPath} hreflang={lang === 'es' ? 'en' : 'es'} class="rounded-md px-2 py-1 text-sm font-medium text-slate-500 hover:text-brand-900" title={s.nav.langSwitch}>
+        {s.nav.langSwitchShort}
+      </a>
+      <a href={path('contact', lang)} class="btn-primary py-2.5">{s.nav.contact}</a>
+    </div>
+
+    <!-- Móvil -->
+    <details class="group/menu lg:hidden">
+      <summary class="flex size-10 cursor-pointer list-none items-center justify-center rounded-lg text-brand-900 hover:bg-brand-50 [&::-webkit-details-marker]:hidden" aria-label={s.nav.menu}>
+        <Icon name="menu" class="size-6 group-open/menu:hidden" />
+        <Icon name="close" class="hidden size-6 group-open/menu:block" />
+      </summary>
+      <nav class="absolute inset-x-0 top-full border-b border-slate-200 bg-white shadow-lg" aria-label="Móvil">
+        <ul class="container-x flex flex-col gap-1 py-4">
+          <li class="px-3 pt-1 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase">{s.nav.services}</li>
+          {
+            serviceLinks.map((l) => (
+              <li>
+                <a href={l.href} class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-700 hover:bg-brand-50">
+                  <Icon name={l.icon} class="size-5 text-brand-500" />
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+          <li class="my-2 border-t border-slate-100" />
+          {links.map((l) => (
+            <li><a href={path(l.key, lang)} class="block rounded-lg px-3 py-2.5 text-slate-700 hover:bg-brand-50">{l.label}</a></li>
+          ))}
+          <li><a href={altPath} class="block rounded-lg px-3 py-2.5 text-slate-500 hover:bg-brand-50">{s.nav.langSwitch}</a></li>
+          <li class="pt-2"><a href={path('contact', lang)} class="btn-primary w-full">{s.nav.contact}</a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

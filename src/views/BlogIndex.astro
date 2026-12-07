@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import PostCard from '../components/PostCard.astro';
+import { routes, t, type Lang } from '../i18n';
+import { posts } from '../lib/content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const b = t(lang).blogPage;
+const other = lang === 'es' ? 'en' : 'es';
+const list = await posts(lang);
+---
+
+<BaseLayout lang={lang} title={b.metaTitle} description={b.metaDescription} altPath={routes.blog[other]} active="blog">
+  <section class="bg-gradient-to-b from-brand-50/70 to-white">
+    <div class="container-x py-16 sm:py-20">
+      <SectionHeader as="h1" eyebrow={b.eyebrow} title={b.title} lead={b.lead} />
+    </div>
+  </section>
+  <section class="container-x pb-24">
+    {
+      list.length ? (
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{list.map((e) => <PostCard entry={e} lang={lang} />)}</div>
+      ) : (
+        <p class="text-slate-500">{b.empty}</p>
+      )
+    }
+  </section>
+</BaseLayout>

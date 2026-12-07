@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import Icon from '../components/Icon.astro';
+import WhatsAppIcon from '../components/WhatsAppIcon.astro';
+import { site, whatsappLink } from '../config/site';
+import { path, routes, t, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const c = s.contactPage;
+const f = c.form;
+const other = lang === 'es' ? 'en' : 'es';
+const input =
+  'mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none';
+const label = 'block text-sm font-medium text-slate-700';
+---
+
+<BaseLayout lang={lang} title={c.metaTitle} description={c.metaDescription} altPath={routes.contact[other]} active="contact">
+  <section class="bg-gradient-to-b from-brand-50/70 to-white">
+    <div class="container-x py-16 sm:py-20">
+      <SectionHeader as="h1" eyebrow={c.eyebrow} title={c.title} lead={c.lead} />
+    </div>
+  </section>
+
+  <section class="container-x grid gap-10 pb-24 lg:grid-cols-[1.4fr_1fr]">
+    <!-- Formulario -->
+    <form id="contact-form" action="/api/contact" method="post" class="card p-6 sm:p-8" data-sending={f.sending} data-success={f.success} data-error={f.error}>
+      <input type="hidden" name="lang" value={lang} />
+      <!-- Campo trampa para bots: los humanos no lo ven -->
+      <div class="hidden" aria-hidden="true">
+        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label for="name" class={label}>{f.name} *</label>
+          <input id="name" name="name" type="text" required maxlength="120" autocomplete="name" class={input} />
+        </div>
+        <div>
+          <label for="company" class={label}>{f.company} *</label>
+          <input id="company" name="company" type="text" required maxlength="120" autocomplete="organization" class={input} />
+        </div>
+        <div>
+          <label for="email" class={label}>{f.email} *</label>
+          <input id="email" name="email" type="email" required maxlength="160" autocomplete="email" class={input} />
+        </div>
+        <div>
+          <label for="phone" class={label}>{f.phone}</label>
+          <input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" class={input} />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="interest" class={label}>{f.interest}</label>
+          <select id="interest" name="interest" class={input}>
+            {f.interestOptions.map((o) => <option>{o}</option>)}
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="message" class={label}>{f.message} *</label>
+          <textarea id="message" name="message" rows="5" required maxlength="4000" class={input}></textarea>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="flex items-start gap-3 text-sm text-slate-600">
+            <input type="checkbox" name="consent" required class="mt-0.5 size-4 rounded border-slate-300 text-brand-900 focus:ring-brand-500" />
+            <span>
+              {f.consent.split(lang === 'es' ? 'política de privacidad' : 'privacy policy')[0]}<a href={path('privacy', lang)} class="font-medium text-brand-700 underline" target="_blank">{lang === 'es' ? 'política de privacidad' : 'privacy policy'}</a>{f.consent.split(lang === 'es' ? 'política de privacidad' : 'privacy policy')[1]}
+            </span>
+          </label>
+        </div>
+        <div class="sm:col-span-2">
+          <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-language={lang}></div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <button type="submit" class="btn-primary">{f.submit}</button>
+        <p id="form-status" class="text-sm" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <!-- Canales -->
+    <aside class="space-y-4">
+      <h2 class="text-lg font-semibold">{c.channelsTitle}</h2>
+      <a href={whatsappLink(s.cta.whatsappMessage)} target="_blank" rel="noopener" class="card flex items-center gap-4 transition hover:border-[#25D366]/50 hover:shadow-md">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#25D366] text-white"><WhatsAppIcon class="size-6" /></span>
+        <span><span class="block font-semibold text-brand-950">WhatsApp</span><span class="text-sm text-slate-500">{site.phoneDisplay}</span></span>
+      </a>
+      <a href={`mailto:${site.email}`} class="card flex items-center gap-4 transition hover:border-brand-200 hover:shadow-md">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-900 text-white"><Icon name="mail" class="size-5" /></span>
+        <span><span class="block font-semibold text-brand-950">{s.cta.email}</span><span class="text-sm text-slate-500">{site.email}</span></span>
+      </a>
+      {
+        site.bookingUrl && (
+          <a href={site.bookingUrl} target="_blank" rel="noopener" class="card flex items-center gap-4 transition hover:border-brand-200 hover:shadow-md">
+            <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-600 text-white"><Icon name="calendar" class="size-5" /></span>
+            <span><span class="block font-semibold text-brand-950">{c.booking}</span><span class="text-sm text-slate-500">{c.bookingText}</span></span>
+          </a>
+        )
+      }
+      <div class="card flex items-center gap-4">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><Icon name="mapPin" class="size-5" /></span>
+        <span><span class="block font-semibold text-brand-950">{c.location}</span><span class="text-sm text-slate-500">{site.address || site.city}</span></span>
+      </div>
+    </aside>
+  </section>
+
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script>
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    const status = document.getElementById('form-status');
+    if (form && status) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+        button.disabled = true;
+        status.className = 'text-sm text-slate-500';
+        status.textContent = form.dataset.sending ?? '';
+        try {
+          const res = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { Accept: 'application/json' },
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          form.reset();
+          (window as any).turnstile?.reset();
+          status.className = 'text-sm font-medium text-emerald-700';
+          status.textContent = form.dataset.success ?? '';
+        } catch {
+          status.className = 'text-sm font-medium text-red-700';
+          status.textContent = form.dataset.error ?? '';
+          (window as any).turnstile?.reset();
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+  </script>
+</BaseLayout>

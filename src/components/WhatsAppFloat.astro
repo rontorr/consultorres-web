@@ -1,0 +1,19 @@
+---
+import WhatsAppIcon from './WhatsAppIcon.astro';
+import { whatsappLink } from '../config/site';
+import { t, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const s = t(Astro.props.lang);
+---
+
+<a
+  href={whatsappLink(s.cta.whatsappMessage)}
+  target="_blank"
+  rel="noopener"
+  class="fixed right-5 bottom-5 z-30 flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg ring-4 ring-white transition-transform hover:scale-105"
+  aria-label={s.cta.whatsapp}
+  title={s.cta.whatsapp}
+>
+  <WhatsAppIcon class="size-7" />
+</a>

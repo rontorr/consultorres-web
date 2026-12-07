@@ -1,0 +1,4 @@
+# Configuración de Cloudflare Pages (despliegue con Git o con `npx wrangler pages deploy`)
+name = "consultorres-web"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"

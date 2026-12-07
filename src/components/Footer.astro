@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import Icon from './Icon.astro';
+import { site, whatsappLink } from '../config/site';
+import { path, t, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-brand-950 text-brand-100">
+  <div class="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+    <div class="lg:col-span-1">
+      <Image src={logo} alt="Consultorres" class="h-9 w-auto brightness-0 invert" widths={[180, 360]} sizes="180px" />
+      <p class="mt-4 max-w-xs text-sm leading-relaxed text-brand-200">{s.footer.blurb}</p>
+    </div>
+
+    <div>
+      <h2 class="text-sm font-semibold text-white">{s.footer.services}</h2>
+      <ul class="mt-4 space-y-2.5 text-sm">
+        <li><a class="hover:text-white" href={path('services', lang)}>{s.nav.consulting}</a></li>
+        <li><a class="hover:text-white" href={path('vdi', lang)}>{s.nav.vdi}</a></li>
+        <li><a class="hover:text-white" href={path('glpi', lang)}>{s.nav.glpi}</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="text-sm font-semibold text-white">{s.footer.company}</h2>
+      <ul class="mt-4 space-y-2.5 text-sm">
+        <li><a class="hover:text-white" href={path('about', lang)}>{s.nav.about}</a></li>
+        <li><a class="hover:text-white" href={path('cases', lang)}>{s.nav.cases}</a></li>
+        <li><a class="hover:text-white" href={path('blog', lang)}>{s.nav.blog}</a></li>
+        <li><a class="hover:text-white" href={path('contact', lang)}>{s.nav.contact}</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="text-sm font-semibold text-white">{s.footer.contact}</h2>
+      <ul class="mt-4 space-y-3 text-sm">
+        <li>
+          <a class="inline-flex items-center gap-2 hover:text-white" href={`mailto:${site.email}`}>
+            <Icon name="mail" class="size-4" />{site.email}
+          </a>
+        </li>
+        <li>
+          <a class="inline-flex items-center gap-2 hover:text-white" href={whatsappLink(s.cta.whatsappMessage)} target="_blank" rel="noopener">
+            <Icon name="phone" class="size-4" />{site.phoneDisplay}
+          </a>
+        </li>
+        <li class="inline-flex items-center gap-2"><Icon name="mapPin" class="size-4" />{site.city}</li>
+        {
+          site.social.linkedin && (
+            <li>
+              <a class="inline-flex items-center gap-2 hover:text-white" href={site.social.linkedin} target="_blank" rel="noopener">
+                <Icon name="linkedin" class="size-4" />LinkedIn
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="container-x flex flex-col gap-2 py-6 text-xs text-brand-300 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {site.legalName} · RUC {site.ruc} · {s.footer.rights}</p>
+      <a class="hover:text-white" href={path('privacy', lang)}>{s.footer.privacy}</a>
+    </div>
+  </div>
+</footer>

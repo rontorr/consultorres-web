@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import CaseCard from '../components/CaseCard.astro';
+import PostCard from '../components/PostCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import diagram from '../assets/brand/model-diagram.png';
+import { path, routes, t, type Lang } from '../i18n';
+import { cases as getCases, posts as getPosts } from '../lib/content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang);
+const h = s.home;
+const other = lang === 'es' ? 'en' : 'es';
+
+const featuredCases = (await getCases(lang)).filter((c) => c.data.featured).slice(0, 3);
+const latestPosts = (await getPosts(lang)).slice(0, 3);
+
+const serviceCards = [
+  { ...h.serviceCards.consulting, href: path('services', lang), icon: 'compass' as const },
+  { ...h.serviceCards.vdi, href: path('vdi', lang), icon: 'monitor' as const },
+  { ...h.serviceCards.glpi, href: path('glpi', lang), icon: 'lifebuoy' as const },
+];
+---
+
+<BaseLayout lang={lang} altPath={routes.home[other]} active="home">
+  <!-- Hero -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-brand-50/70 to-white">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(14,165,233,0.10),transparent_45%)]" aria-hidden="true"></div>
+    <div class="container-x relative grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:py-24">
+      <div>
+        <p class="eyebrow">{h.eyebrow}</p>
+        <h1 class="mt-4 text-4xl leading-[1.1] font-bold sm:text-5xl lg:text-[3.4rem]">{h.title}</h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">{h.lead}</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href={path('contact', lang)} class="btn-primary"><Icon name="calendar" class="size-4" />{s.cta.primary}</a>
+          <a href={path('services', lang)} class="btn-secondary">{s.cta.allServices}<Icon name="arrowRight" class="size-4" /></a>
+        </div>
+      </div>
+      <div class="mx-auto w-full max-w-md lg:max-w-none">
+        <div class="mx-auto max-w-[480px] rounded-3xl bg-white p-6 shadow-xl ring-1 shadow-brand-900/5 ring-slate-200 sm:p-8">
+          <Image src={diagram} alt={h.diagramAlt} class="w-full" loading="eager" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diferenciales -->
+  <section class="border-y border-slate-200 bg-white">
+    <ul class="container-x grid grid-cols-2 gap-x-6 gap-y-4 py-6 text-sm font-medium text-brand-900 lg:grid-cols-4">
+      {h.pillars.map((p) => (
+        <li class="flex items-center gap-2"><Icon name="check" class="size-5 shrink-0 text-accent-600" />{p}</li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Servicios -->
+  <section class="container-x py-20 sm:py-24">
+    <SectionHeader eyebrow={h.servicesEyebrow} title={h.servicesTitle} lead={h.servicesLead} />
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      {serviceCards.map((c) => (
+        <a href={c.href} class="card group flex flex-col p-8 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md">
+          <span class="flex size-12 items-center justify-center rounded-xl bg-brand-900 text-white">
+            <Icon name={c.icon} class="size-6" />
+          </span>
+          <h3 class="mt-6 text-xl font-semibold">{c.title}</h3>
+          <p class="mt-3 flex-1 leading-relaxed text-slate-600">{c.text}</p>
+          <span class="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">
+            {s.cta.learnMore}<Icon name="arrowRight" class="size-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Enfoque -->
+  <section class="bg-slate-50">
+    <div class="container-x py-20 sm:py-24">
+      <SectionHeader eyebrow={h.approachEyebrow} title={h.approachTitle} lead={h.approachLead} />
+      <ol class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {h.steps.map((step, i) => (
+          <li class="relative rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+            <span class="text-sm font-bold text-accent-600">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="mt-2 text-lg font-semibold">{step.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Casos -->
+  {
+    featuredCases.length > 0 && (
+      <section class="container-x py-20 sm:py-24">
+        <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <SectionHeader eyebrow={h.casesEyebrow} title={h.casesTitle} />
+          <a href={path('cases', lang)} class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-900">
+            {s.cta.allCases}<Icon name="arrowRight" class="size-4" />
+          </a>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {featuredCases.map((c) => <CaseCard entry={c} lang={lang} />)}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Blog -->
+  {
+    latestPosts.length > 0 && (
+      <section class="border-t border-slate-200">
+        <div class="container-x py-20 sm:py-24">
+          <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <SectionHeader eyebrow={h.blogEyebrow} title={h.blogTitle} />
+            <a href={path('blog', lang)} class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-900">
+              {s.cta.allPosts}<Icon name="arrowRight" class="size-4" />
+            </a>
+          </div>
+          <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {latestPosts.map((p) => <PostCard entry={p} lang={lang} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand lang={lang} />
+</BaseLayout>

@@ -1,0 +1,18 @@
+---
+import View from '../../views/BlogPost.astro';
+import { posts } from '../../lib/content';
+import { entrySlug, path } from '../../i18n';
+
+export async function getStaticPaths() {
+  const list = await posts('es');
+  const others = new Set((await posts('en')).map((e) => entrySlug(e.id)));
+  return list.map((entry) => {
+    const t = entry.data.translation;
+    const altPath = t && others.has(t) ? path('blog', 'en', t) : path('blog', 'en');
+    return { params: { slug: entrySlug(entry.id) }, props: { entry, altPath } };
+  });
+}
+const { entry, altPath } = Astro.props;
+---
+
+<View entry={entry} lang="es" altPath={altPath} />

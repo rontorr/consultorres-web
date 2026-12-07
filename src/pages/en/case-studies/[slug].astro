@@ -1,0 +1,13 @@
+---
+import View from '../../../views/CaseDetail.astro';
+import { cases } from '../../../lib/content';
+import { entrySlug } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const list = await cases('en');
+  return list.map((entry) => ({ params: { slug: entrySlug(entry.id) }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+
+<View entry={entry} lang="en" />

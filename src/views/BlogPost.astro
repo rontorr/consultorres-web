@@ -1,0 +1,53 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config/site';
+import { formatDate, path, t, type Lang } from '../i18n';
+
+interface Props {
+  entry: CollectionEntry<'blog'>;
+  lang: Lang;
+  /** Ruta del artículo equivalente en el otro idioma, si existe. */
+  altPath: string;
+}
+const { entry, lang, altPath } = Astro.props;
+const s = t(lang);
+const d = entry.data;
+const { Content } = await render(entry);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: d.title,
+    description: d.description,
+    datePublished: d.date.toISOString(),
+    dateModified: (d.updated ?? d.date).toISOString(),
+    author: { '@type': 'Organization', name: d.author },
+    publisher: { '@type': 'Organization', name: site.legalName },
+    inLanguage: lang,
+  },
+];
+---
+
+<BaseLayout lang={lang} title={d.title} description={d.description} altPath={altPath} active="blog" ogType="article" jsonLd={jsonLd}>
+  <article>
+    <header class="bg-gradient-to-b from-brand-50/70 to-white">
+      <div class="container-x max-w-3xl py-16 sm:py-20">
+        <a href={path('blog', lang)} class="text-sm text-slate-500 hover:text-brand-900">← {s.blogPage.eyebrow}</a>
+        <h1 class="mt-6 text-3xl leading-tight font-bold sm:text-4xl">{d.title}</h1>
+        <p class="mt-4 text-lg text-slate-600">{d.description}</p>
+        <p class="mt-6 text-sm text-slate-500">
+          {s.blogPage.by} {d.author} · <time datetime={d.date.toISOString()}>{formatDate(d.date, lang)}</time>
+        </p>
+      </div>
+    </header>
+    <div class="container-x max-w-3xl pb-8">
+      <div class="prose prose-slate prose-lg prose-headings:text-brand-950 prose-a:text-brand-700 max-w-none">
+        <Content />
+      </div>
+    </div>
+  </article>
+  <CtaBand lang={lang} />
+</BaseLayout>

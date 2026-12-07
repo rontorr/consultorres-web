@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Azul corporativo del logo: #002060 = brand-900 */
+  --color-brand-50: #eef3fb;
+  --color-brand-100: #d9e3f5;
+  --color-brand-200: #b3c6ea;
+  --color-brand-300: #7f9fd8;
+  --color-brand-400: #4f78c2;
+  --color-brand-500: #2f58a8;
+  --color-brand-600: #1f448c;
+  --color-brand-700: #173672;
+  --color-brand-800: #0d2b66;
+  --color-brand-900: #002060;
+  --color-brand-950: #00133d;
+
+  /* Acento tecnológico, usado con moderación */
+  --color-accent-400: #38bdf8;
+  --color-accent-500: #0ea5e9;
+  --color-accent-600: #0284c7;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-white text-slate-700;
+  }
+  h1, h2, h3, h4 {
+    @apply text-brand-950 tracking-tight;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent-500;
+  }
+}
+
+@utility container-x { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+@utility eyebrow { @apply text-sm font-semibold uppercase tracking-wider text-accent-600; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-colors; }
+@utility btn-primary { @apply btn bg-brand-900 text-white hover:bg-brand-700; }
+@utility btn-secondary { @apply btn border border-brand-200 bg-white text-brand-900 hover:border-brand-400 hover:bg-brand-50; }
+@utility btn-light { @apply btn bg-white text-brand-900 hover:bg-brand-50; }
+@utility btn-ghost-light { @apply btn border border-white/30 text-white hover:bg-white/10; }
+@utility card { @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-sm; }

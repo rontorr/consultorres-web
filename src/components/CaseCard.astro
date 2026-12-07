@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import { entrySlug, path, t, type Lang } from '../i18n';
+
+interface Props { entry: CollectionEntry<'cases'>; lang: Lang }
+const { entry, lang } = Astro.props;
+const s = t(lang);
+const d = entry.data;
+---
+
+<a href={path('cases', lang, entrySlug(entry.id))} class="card group flex flex-col transition hover:-translate-y-0.5 hover:shadow-md">
+  <div class="flex flex-wrap items-center gap-2 text-xs">
+    <span class="rounded-full bg-brand-50 px-2.5 py-1 font-medium text-brand-700">{d.sector}</span>
+    {d.sample && <span class="rounded-full bg-amber-50 px-2.5 py-1 font-medium text-amber-700">{s.casesPage.sample}</span>}
+  </div>
+  <h3 class="mt-4 text-lg font-semibold group-hover:text-brand-700">{d.title}</h3>
+  <p class="mt-2 text-sm text-slate-500">{d.client}</p>
+  <dl class="mt-6 grid grid-cols-3 gap-3 border-t border-slate-100 pt-5">
+    {d.results.slice(0, 3).map((r) => (
+      <div>
+        <dt class="sr-only">{r.label}</dt>
+        <dd class="text-xl font-bold text-brand-900">{r.value}</dd>
+        <dd class="mt-1 text-xs leading-snug text-slate-500">{r.label}</dd>
+      </div>
+    ))}
+  </dl>
+  <span class="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">
+    {s.cta.readCase}<Icon name="arrowRight" class="size-4 transition-transform group-hover:translate-x-0.5" />
+  </span>
+</a>
