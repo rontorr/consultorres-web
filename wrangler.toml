@@ -3,6 +3,8 @@
 name = "consultorres-web"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
+# Conserva las variables definidas en el panel de Cloudflare al desplegar
+keep_vars = true
 
 [assets]
 directory = "./dist"
