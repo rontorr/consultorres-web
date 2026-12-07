@@ -42,9 +42,9 @@ Todo lo que dice **PENDIENTE** / **PENDING** en el sitio es provisional. Busca e
 - [ ] Revisar todos los textos en inglés
 
 ## Publicación
-- [ ] Cuenta de GitHub y repositorio
-- [ ] Cuenta de Cloudflare, proyecto de Pages conectado al repositorio
-- [ ] Turnstile: crear widget y cargar `PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`
+- [x] Repositorio GitHub rontorr/consultorres-web
+- [x] Proyecto Cloudflare Workers conectado al repositorio
+- [ ] Turnstile: crear widget y cargar `PUBLIC_TURNSTILE_SITE_KEY` (variable de compilación) y `TURNSTILE_SECRET_KEY`
 - [ ] Resend: verificar dominio y cargar `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`
-- [ ] Activar Cloudflare Web Analytics en el proyecto de Pages
-- [ ] Cambiar DNS de consultorres.com a Cloudflare Pages (saber dónde está registrado el dominio)
+- [ ] Activar Cloudflare Web Analytics
+- [ ] Cambiar DNS de consultorres.com al Worker (saber dónde está registrado el dominio)

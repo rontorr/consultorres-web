@@ -1,6 +1,6 @@
 # consultorres.com
 
-Sitio web de Consultorres S.A.C. construido con [Astro](https://astro.build) y Tailwind CSS, publicado en Cloudflare Pages.
+Sitio web de Consultorres S.A.C. construido con [Astro](https://astro.build) y Tailwind CSS, publicado en Cloudflare Workers (archivos estáticos + un pequeño script para el formulario).
 
 ## Comandos
 
@@ -11,7 +11,7 @@ Sitio web de Consultorres S.A.C. construido con [Astro](https://astro.build) y T
 | `npm run build`   | Genera el sitio en `dist/`                       |
 | `npm run preview` | Sirve `dist/` para revisarlo                     |
 
-Para probar el formulario de contacto en local: copia `.dev.vars.example` a `.dev.vars`, ejecuta `npm run build` y luego `npx wrangler pages dev dist`.
+Para probar el formulario de contacto en local: copia `.dev.vars.example` a `.dev.vars`, ejecuta `npm run build` y luego `npx wrangler dev`.
 
 ## Dónde editar cada cosa
 
@@ -39,6 +39,6 @@ Español en la raíz (las mismas URLs del sitio anterior) e inglés bajo `/en`:
 
 ## Formulario de contacto
 
-`functions/api/contact.ts` es una Cloudflare Pages Function. Valida los datos, verifica Cloudflare Turnstile y envía el correo con Resend. Las variables necesarias están documentadas en el propio archivo.
+`worker/index.ts` es el script del Worker: atiende `POST /api/contact` y la página 404; todo lo demás se sirve desde `dist/`. Valida los datos, verifica Cloudflare Turnstile y envía el correo con Resend. Las variables necesarias están documentadas en el propio archivo.
 
 Ver `PENDIENTES.md` para el contenido que falta.

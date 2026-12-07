@@ -1,10 +1,11 @@
 /**
- * Cloudflare Pages Function: POST /api/contact
+ * Worker de Cloudflare. Los archivos estáticos (dist/) se sirven directamente;
+ * este script solo recibe lo que no es un archivo, es decir POST /api/contact.
  *
  * 1. Valida los campos y descarta bots (campo trampa + Cloudflare Turnstile).
  * 2. Envía el mensaje por correo usando la API de Resend (https://resend.com).
  *
- * Variables de entorno (Cloudflare Pages > Settings > Variables and secrets):
+ * Variables (Workers & Pages > consultorres-web > Settings > Variables and secrets):
  *   TURNSTILE_SECRET_KEY  Clave secreta de Turnstile.
  *   RESEND_API_KEY        API key de Resend (dominio consultorres.com verificado).
  *   CONTACT_TO            Correo que recibe los mensajes, p. ej. ventas@consultorres.com
@@ -18,17 +19,33 @@ interface Env {
   CONTACT_FROM: string;
 }
 
-type Ctx = { request: Request; env: Env };
+interface AssetsEnv extends Env {
+  ASSETS: { fetch: (req: Request) => Promise<Response> };
+}
 
 const MAX = { name: 120, company: 120, email: 160, phone: 40, interest: 60, message: 4000 } as const;
 
-export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
+export default {
+  async fetch(request: Request, env: AssetsEnv): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/contact') {
+      if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });
+      return handleContact(request, env);
+    }
+    // Cualquier otra ruta sin archivo: página 404 del sitio.
+    const notFound = await env.ASSETS.fetch(new Request(new URL('/404', url), request));
+    return new Response(notFound.body, { status: 404, headers: notFound.headers });
+  },
+};
+
+async function handleContact(request: Request, env: Env): Promise<Response> {
+  const origin = new URL(request.url).origin;
   const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return reply(400, 'invalid_body', wantsJson);
+    return reply(origin, 400, 'invalid_body', wantsJson);
   }
 
   const field = (k: keyof typeof MAX) => String(form.get(k) ?? '').trim().slice(0, MAX[k]);
@@ -43,10 +60,10 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   const lang = form.get('lang') === 'en' ? 'en' : 'es';
 
   // Campo trampa: si viene lleno es un bot. Respondemos OK para no darle pistas.
-  if (String(form.get('website') ?? '') !== '') return reply(200, 'ok', wantsJson, lang);
+  if (String(form.get('website') ?? '') !== '') return reply(origin, 200, 'ok', wantsJson, lang);
 
   if (!data.name || !data.company || !data.message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || !form.get('consent')) {
-    return reply(422, 'invalid_fields', wantsJson, lang);
+    return reply(origin, 422, 'invalid_fields', wantsJson, lang);
   }
 
   // Turnstile
@@ -60,7 +77,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     }),
   });
   const outcome = (await verify.json()) as { success: boolean };
-  if (!outcome.success) return reply(403, 'captcha_failed', wantsJson, lang);
+  if (!outcome.success) return reply(origin, 403, 'captcha_failed', wantsJson, lang);
 
   // Correo
   const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -91,14 +108,14 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
   });
   if (!send.ok) {
     console.error('Resend error', send.status, await send.text());
-    return reply(502, 'send_failed', wantsJson, lang);
+    return reply(origin, 502, 'send_failed', wantsJson, lang);
   }
 
-  return reply(200, 'ok', wantsJson, lang);
+  return reply(origin, 200, 'ok', wantsJson, lang);
 }
 
 /** JSON para el envío con JavaScript; redirección para navegadores sin JavaScript. */
-function reply(status: number, code: string, json: boolean, lang: 'es' | 'en' = 'es'): Response {
+function reply(origin: string, status: number, code: string, json: boolean, lang: 'es' | 'en' = 'es'): Response {
   if (json) {
     return new Response(JSON.stringify({ ok: status === 200, code }), {
       status,
@@ -106,5 +123,5 @@ function reply(status: number, code: string, json: boolean, lang: 'es' | 'en' = 
     });
   }
   const page = lang === 'en' ? '/en/contact' : '/contacto';
-  return Response.redirect(`https://www.consultorres.com${page}?${status === 200 ? 'enviado=1' : `error=${code}`}`, 303);
+  return Response.redirect(`${origin}${page}?${status === 200 ? 'enviado=1' : `error=${code}`}`, 303);
 }
