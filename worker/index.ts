@@ -66,18 +66,32 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     return reply(origin, 422, 'invalid_fields', wantsJson, lang);
   }
 
+  // Configuración: informa qué variable falta (solo el nombre, nunca el valor).
+  const missing = (['TURNSTILE_SECRET_KEY', 'RESEND_API_KEY', 'CONTACT_TO', 'CONTACT_FROM'] as const).filter(
+    (k) => !env[k] || !String(env[k]).trim(),
+  );
+  if (missing.length) {
+    console.error('Faltan variables:', missing.join(', '));
+    return reply(origin, 500, `missing_config:${missing.join(',')}`, wantsJson, lang);
+  }
+
   // Turnstile
   const token = String(form.get('cf-turnstile-response') ?? '');
   const verify = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
     body: new URLSearchParams({
-      secret: env.TURNSTILE_SECRET_KEY,
+      secret: env.TURNSTILE_SECRET_KEY.trim(),
       response: token,
       remoteip: request.headers.get('CF-Connecting-IP') ?? '',
     }),
   });
-  const outcome = (await verify.json()) as { success: boolean };
-  if (!outcome.success) return reply(origin, 403, 'captcha_failed', wantsJson, lang);
+  const outcome = (await verify.json()) as { success: boolean; hostname?: string; 'error-codes'?: string[] };
+  if (!outcome.success) {
+    // Los códigos de Turnstile (p. ej. invalid-input-secret) no revelan nada sensible.
+    const codes = (outcome['error-codes'] ?? []).join(',') || (token ? 'unknown' : 'no-token');
+    console.error('Turnstile rechazó el envío:', codes, 'token:', token ? 'presente' : 'vacío');
+    return reply(origin, 403, `captcha_failed:${codes}`, wantsJson, lang);
+  }
 
   // Correo
   const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -107,8 +121,11 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     }),
   });
   if (!send.ok) {
-    console.error('Resend error', send.status, await send.text());
-    return reply(origin, 502, 'send_failed', wantsJson, lang);
+    const body = await send.text();
+    console.error('Resend error', send.status, body);
+    let name = '';
+    try { name = (JSON.parse(body) as { name?: string }).name ?? ''; } catch {}
+    return reply(origin, 502, `send_failed:${send.status}${name ? ':' + name : ''}`, wantsJson, lang);
   }
 
   return reply(origin, 200, 'ok', wantsJson, lang);
