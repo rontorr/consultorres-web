@@ -47,4 +47,4 @@ Todo lo que dice **PENDIENTE** / **PENDING** en el sitio es provisional. Busca e
 - [x] Turnstile: crear widget y cargar `PUBLIC_TURNSTILE_SITE_KEY` (variable de compilación) y `TURNSTILE_SECRET_KEY`
 - [x] Resend: verificar dominio y cargar `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`
 - [ ] Activar Cloudflare Web Analytics
-- [ ] Cambiar DNS de consultorres.com al Worker (saber dónde está registrado el dominio)
+- [x] Dominio consultorres.com y www conectados al Worker (consultorres.com redirige a www)

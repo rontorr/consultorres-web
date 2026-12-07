@@ -28,13 +28,21 @@ const MAX = { name: 120, company: 120, email: 160, phone: 40, interest: 60, mess
 export default {
   async fetch(request: Request, env: AssetsEnv): Promise<Response> {
     const url = new URL(request.url);
+
+    // Dirección única: https://www.consultorres.com (evita contenido duplicado en Google).
+    if (url.hostname === 'consultorres.com' || (url.hostname === 'www.consultorres.com' && url.protocol === 'http:')) {
+      url.hostname = 'www.consultorres.com';
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (url.pathname === '/api/contact') {
       if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });
       return handleContact(request, env);
     }
-    // Cualquier otra ruta sin archivo: página 404 del sitio.
-    const notFound = await env.ASSETS.fetch(new Request(new URL('/404', url), request));
-    return new Response(notFound.body, { status: 404, headers: notFound.headers });
+
+    // Todo lo demás: archivos del sitio (incluye _redirects, _headers y la página 404).
+    return env.ASSETS.fetch(request);
   },
 };
 

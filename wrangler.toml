@@ -12,6 +12,8 @@ binding = "ASSETS"
 # /servicios sirve servicios.html (mismas URLs que el sitio anterior)
 html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
+# El Worker atiende primero para redirigir consultorres.com -> www y http -> https
+run_worker_first = true
 
 [observability]
 enabled = true
